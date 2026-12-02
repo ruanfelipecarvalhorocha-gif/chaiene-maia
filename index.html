@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaiene Maia | Nails Designer</title>
+<style>
+:root{--rose:#a85f6e;--rose-d:#7d4350;--cream:#fdf6f4;--ink:#2b1a1f;--muted:#7a6067}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif;line-height:1.6}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;font-style:italic}
+.hero{text-align:center;padding:90px 20px;background:linear-gradient(135deg,#f2c3cb,#fbe7e7 55%,#e9aeb9)}
+.hero h1{font-size:64px;margin:10px 0}.btn{display:inline-block;background:var(--rose-d);color:#fff;padding:14px 28px;border-radius:30px;text-decoration:none;border:0;font-size:15px;cursor:pointer}
+section{padding:60px 20px;max-width:900px;margin:auto}.title{text-align:center;font-size:38px;margin:0 0 20px}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #eed;}
+.panel{background:#fff8f8;border:1px solid #e8c7cc;border-radius:24px;padding:26px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{aspect-ratio:1;background:#fff;border:1px solid #e0bfc4;border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.day.selected,.time.selected,.service.selected{background:var(--rose-d);color:#fff}.day.disabled{opacity:.3;cursor:not-allowed}.day.empty{visibility:hidden}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.time,.service{background:#fff;border:1px solid #e0bfc4;border-radius:12px;padding:12px;text-align:center;cursor:pointer}
+.service{display:flex;justify-content:space-between;margin:6px 0;text-align:left}.service.locked{opacity:.4}
+.total{font-size:30px;font-family:Georgia,serif;color:var(--rose-d)}input{width:100%;padding:13px;margin:6px 0;border:1px solid #dfc0c5;border-radius:12px}
+footer{text-align:center;padding:40px 20px;background:#efc8cf}
+@media(max-width:600px){.hero h1{font-size:44px}.times{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="hero"><div>BELEZA • ELEGÂNCIA • CUIDADO</div><h1>Chaiene Maia</h1><div>NAILS DESIGNER</div><h2>Beleza em cada detalhe.</h2><a class="btn" href="#agenda">Agendar meu horário</a></div>
+<section><h2 class="title">Atendimento</h2><p style="text-align:center">Segunda a sábado, das 09h às 20h. Domingo fechado.</p></section>
+<section id="servicos"><h2 class="title">Serviços &amp; valores</h2>
+<div class="row"><span>Mão</span><b>R$ 30,00</b></div><div class="row"><span>Pé</span><b>R$ 35,00</b></div><div class="row"><span>Blindagem e esmaltação em gel</span><b>R$ 50,00</b></div><div class="row"><span>Banho de gel</span><b>R$ 100,00</b></div>
+<div class="row"><span>Fibra de vidro</span><b>R$ 140,00</b></div><div class="row"><span>Gel na tips</span><b>R$ 120,00</b></div><div class="row"><span>Molde F1 / Russo</span><b>R$ 120,00</b></div><div class="row"><span>Postiça realista</span><b>R$ 60,00</b></div>
+<div class="row"><span>Manutenção unhas em gel</span><b>R$ 90,00</b></div><div class="row"><span>Cutilagem e pintura (com até 10 dias)</span><b>R$ 40,00</b></div>
+<div class="row"><span>Decoração simples</span><b>R$ 5,00</b></div><div class="row"><span>Decoração encapsulada</span><b>R$ 10,00</b></div><div class="row"><span>Decoração 3D</span><b>R$ 15,00</b></div>
+<p style="text-align:center;color:#7a6067">As decorações estão sujeitas a ajustes de acordo com a decoração escolhida.</p></section>
+<section id="agenda"><h2 class="title">Agende em 3 passos</h2><div class="panel">
+<h3 id="monthLabel"></h3><button type="button" id="prev">‹</button> <button type="button" id="next">›</button>
+<div class="days" id="days"></div><div class="times" id="times"></div>
+<h3>Procedimentos</h3><div id="serviceGrid"></div><p>Valor estimado: <span class="total" id="total">R$ 0,00</span></p>
+<form id="bookingForm"><input id="name" required placeholder="Seu nome"><input id="phone" type="tel" required placeholder="Seu WhatsApp"><button class="btn" type="submit">Enviar solicitação pelo WhatsApp</button></form></div></section>
+<footer><b>Chaiene Maia - Nails Designer</b><p>WhatsApp: <a href="https://wa.me/5521977288342">(21) 97728-8342</a></p></footer>
+<script>
+const W='5521977288342',slots=['09:00','12:00','15:00'];
+const S=[['Mão',30,'m'],['Pé',35,'p'],['Blindagem e esmaltação em gel',50,'m'],['Banho de gel',100,'m'],['Fibra de vidro',140,'a'],['Gel na tips',120,'a'],['Molde F1 / Russo',120,'a'],['Postiça realista',60,'a'],['Manutenção unhas em gel',90,'m'],['Cutilagem e pintura',40,'m'],['Decoração simples',5,'d'],['Decoração encapsulada',10,'d'],['Decoração 3D',15,'d']];
+let view=new Date(),sd=null,st='',sel=[];
+const $=id=>document.getElementById(id),brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function rs(){const g=$('serviceGrid');g.innerHTML='';S.forEach((s,i)=>{const e=document.createElement('div');e.className='service';e.innerHTML=`<span>${s[0]}</span><b>${brl(s[1])}</b>`;e.onclick=()=>tg(i);g.appendChild(e)})}
+function tg(i){if(document.querySelectorAll('.service')[i].classList.contains('locked'))return;const k=sel.indexOf(i);if(k>=0)sel.splice(k,1);else{const g=S[i][2];sel=g==='d'?sel.filter(x=>S[x][2]!=='d'):sel.filter(x=>S[x][2]===g||S[x][2]==='d');sel.push(i)}up()}
+function up(){document.querySelectorAll('.service').forEach((e,i)=>{const on=sel.includes(i),g=S[i][2];e.classList.toggle('selected',on);e.classList.toggle('locked',!on&&sel.some(x=>S[x][2]===g&&(g==='d'||true)&&g!=='p'&&g!=='x'&&true)&&(g==='d'||g==='a'||g==='m'))});$('total').textContent=brl(sel.reduce((v,i)=>v+S[i][1],0))}
+function rc(){const y=view.getFullYear(),m=view.getMonth();$('monthLabel').textContent=view.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});const d=$('days');d.innerHTML='';const f=new Date(y,m,1),l=new Date(y,m+1,0),t=new Date();t.setHours(0,0,0,0);for(let i=0;i<f.getDay();i++){const e=document.createElement('div');e.className='day empty';d.appendChild(e)}for(let n=1;n<=l.getDate();n++){const dt=new Date(y,m,n),bad=dt<t||dt.getDay()===0,e=document.createElement('div');e.className='day'+(bad?' disabled':'');e.textContent=n;if(!bad)e.onclick=()=>{sd=iso(dt);st='';document.querySelectorAll('.day').forEach(x=>x.classList.remove('selected'));e.classList.add('selected');rt()};d.appendChild(e)}}
+function rt(){const t=$('times');t.innerHTML='';if(!sd){t.textContent='Escolha um dia';return}slots.forEach(s=>{const e=document.createElement('div');e.className='time';e.textContent=`${s} às ${String(+s.slice(0,2)+3).padStart(2,'0')}:00`;e.onclick=()=>{st=s;document.querySelectorAll('.time').forEach(x=>x.classList.remove('selected'));e.classList.add('selected')};t.appendChild(e)})}
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);rc()};$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);rc()};
+$('bookingForm').onsubmit=e=>{e.preventDefault();if(!sel.length||!sd||!st){alert('Escolha procedimento, dia e horário.');return}const l=sel.map(i=>`• ${S[i][0]} — ${brl(S[i][1])}`).join('\n'),[y,m,d]=sd.split('-'),tot=sel.reduce((v,i)=>v+S[i][1],0);const msg=`Olá, Chaiene! Quero agendar:\n\nNome: ${$('name').value}\nWhatsApp: ${$('phone').value}\n${l}\n\nValor estimado: ${brl(tot)}\nData: ${d}/${m}/${y}\nHorário: ${st}`;window.open(`https://wa.me/${W}?text=${encodeURIComponent(msg)}`,'_blank')};
+rs();up();rc();rt();
+</script>
+</body>
+</html>
